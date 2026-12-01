@@ -642,9 +642,9 @@
 
     // Membuka Undangan & Memutar Musik
     function openInvitation() {
+      playMusic();
       document.getElementById('mainContent').style.display = 'block';
       document.getElementById('mainContent').scrollIntoView({ behavior: 'smooth' });
-      playMusic();
     }
 
     // Pemutar Audio Melayang
@@ -657,16 +657,23 @@
     }
 
     function playMusic() {
-      music.play().then(() => {
-        musicDisk.classList.add('playing');
-      }).catch(err => {
-        console.log("Autoplay diblokir oleh browser.");
-      });
+      if (!music) return;
+      if (music.readyState === 0) {
+        music.load();
+      }
+      const playPromise = music.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          if (musicDisk) musicDisk.classList.add('playing');
+        }).catch(err => {
+          console.log("Autoplay ditahan browser:", err);
+        });
+      }
     }
 
     function pauseMusic() {
       music.pause();
-      musicDisk.classList.remove('playing');
+      if (musicDisk) musicDisk.classList.remove('playing');
     }
 
     // Salin Teks + Toast Notification
